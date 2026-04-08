@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>VỢ NHẶT: 12 HỒI ỨC CHI TIẾT</title>
+    <style>
+        :root {
+            --bg-color: #1e1b18;
+            --paper: #f4e4bc;
+            --ink: #2b1d0e;
+            --accent: #8b0000;
+            --sidebar-bg: #2c241e;
+            --sidebar-text: #d2b48c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            height: 100vh; width: 100vw; display: flex; overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        #sidebar {
+            width: 320px; min-width: 300px; background: var(--sidebar-bg);
+            color: var(--sidebar-text); padding: 25px; display: flex;
+            flex-direction: column; border-right: 4px solid var(--ink); height: 100vh;
+        }
+
+        .stat-card {
+            background: rgba(0,0,0,0.3); padding: 15px; margin-bottom: 12px;
+            border-radius: 8px; border-left: 5px solid var(--accent);
+        }
+        .stat-label { font-size: 13px; text-transform: uppercase; color: #aaa; margin-bottom: 5px; display: block; }
+        .stat-value { font-size: 26px; font-weight: bold; color: #fff; display: flex; align-items: center; gap: 10px; }
+
+        /* SWITCH TOGGLE */
+        .switch-container {
+            margin: 20px 0; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 8px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .switch { position: relative; display: inline-block; width: 50px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #555; transition: .4s; border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+            background-color: white; transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        /* MAIN VIEW */
+        #main-view { flex: 1; background-color: var(--paper); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        header { 
+            background: var(--ink); color: var(--paper); padding: 12px; 
+            text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 10;
+        }
+
+        #story-timeline {
+            flex: 1; padding: 30px 20px; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 25px; scroll-behavior: smooth;
+        }
+
+        /* CARDS */
+        .scene-card {
+            background: #fff; padding: 35px; border-radius: 10px;
+            box-shadow: 8px 8px 20px rgba(0,0,0,0.05); border: 1px solid #dcd0b9;
+            width: 100%; max-width: 850px; margin: 0 auto; animation: slideUp 0.5s ease;
+        }
+        .scene-card h2 { color: var(--accent); font-size: 32px; margin-bottom: 12px; border-bottom: 2px solid var(--accent); padding-bottom: 8px; }
+        .scene-card p { font-size: 26px; line-height: 1.6; color: var(--ink); text-align: justify; }
+
+        .choice-marker {
+            align-self: flex-end; background: var(--accent); color: #fff;
+            padding: 10px 20px; border-radius: 20px 20px 0 20px;
+            font-size: 20px; font-weight: bold; font-style: italic; margin: 5px 5% 5px 0;
+            max-width: 80%; box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* CONTROLS */
+        #control-bar {
+            background: #fff; border-top: 4px solid var(--ink);
+            padding: 20px; display: flex; justify-content: center; gap: 15px;
+            min-height: 140px; flex-shrink: 0;
+        }
+
+        .btn-choice {
+            flex: 1; max-width: 320px; font-size: 19px; font-weight: bold; 
+            cursor: pointer; border-radius: 10px; border: 2px solid var(--ink);
+            background: var(--paper); color: var(--ink); transition: 0.2s; padding: 15px;
+            display: flex; align-items: center; justify-content: center; text-align: center;
+        }
+        .btn-choice:hover { background: var(--accent); color: #fff; transform: translateY(-3px); }
+
+        .utility-btn {
+            height: 45px; font-size: 15px; font-weight: bold; border-radius: 6px; 
+            border: none; cursor: pointer; width: 100%; margin-bottom: 8px; color: white;
+        }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div id="sidebar">
+    <h2 style="color:#fff; font-size: 20px; margin-bottom: 25px; text-align:center; border-bottom: 1px solid #555; padding-bottom: 15px;">HÀNH TRÌNH<br>VỢ NHẶT</h2>
+    
+    <div class="stat-card">
+        <span class="stat-label">Lương thực</span>
+        <div class="stat-value">🌾 <span id="rice-val">2</span></div>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Ngân xuyến</span>
+        <div class="stat-value">💰 <span id="money-val">5</span></div>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Tình người</span>
+        <div class="stat-value">❤️ <span id="heart-val">50</span>%</div>
+    </div>
+
+    <div class="switch-container">
+        <span style="font-size: 14px; font-weight: bold;">Xáo trộn lựa chọn</span>
+        <label class="switch">
+            <input type="checkbox" id="shuffle-toggle">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <div style="margin-top: auto;">
+        <button class="utility-btn" style="background: #5d4037;" onclick="undo()">⬅ QUAY LẠI (UNDO)</button>
+        <button class="utility-btn" style="background: #111;" onclick="location.reload()">🔄 CHƠI LẠI</button>
+    </div>
+</div>
+
+<div id="main-view">
+    <header><h1 style="margin:0; font-size: 20px; text-transform: uppercase;">Mạch Truyện 12 Cảnh: Canon & Kết Cục Phái Sinh</h1></header>
+    <div id="story-timeline">
+        <div class="scene-card">
+            <h2>Cảnh 1: Dốc tỉnh sầm sập tối</h2>
+            <p>Tràng kéo xe thóc thuê mệt lả giữa nạn đó đói năm 1945. Thị xuất hiện, khuôn mặt xám xịt, áo quần rách rưới nhìn Tràng cầu cứu. Tràng nhớ lại lời hò bâng quơ lần trước.</p>
+        </div>
+    </div>
+    <div id="control-bar"></div>
+</div>
+
+<script>
+    let stats = { rice: 2, money: 5, heart: 50 };
+    let history = [];
+
+    const storyData = {
+        start: {
+            choices: [
+                { text: "Mời Thị đi ăn bánh đúc", next: "scene2", effect: {money: -2, rice: -1, heart: 20} },
+                { text: "Lạnh lùng đẩy xe đi tiếp vì quá đói", next: "end_selfish_desc", effect: {heart: -40} },
+                { text: "Cho Thị 1 đồng lẻ rồi bỏ đi nhanh", next: "end_halfway_desc", effect: {money: -1, heart: 5} }
+            ]
+        },
+        scene2: {
+            title: "Cảnh 2: Bốn bát bánh đúc",
+            text: "Thị ăn liền một mạch bốn bát bánh đúc. Ăn xong Thị cầm đôi đũa quệt ngang miệng, hỏi: 'Về thật đấy à?'. Tràng chợt tặc lưỡi: 'Chặc, kệ!'.",
+            choices: [
+                { text: "Đưa Thị cùng về nhà", next: "scene3", effect: {heart: 20} },
+                { text: "Bảo Thị đi tìm người khác khá hơn", next: "end_regret_desc", effect: {heart: -10} },
+                { text: "Đưa Thị tìm hội phá kho thóc Nhật", next: "scene_revolution_branch", effect: {heart: 30} }
+            ]
+        },
+        scene3: {
+            title: "Cảnh 3: Ghé vào chợ tỉnh",
+            text: "Tràng dẫn Thị ghé vào chợ mua ít đồ. Một cái thúng con, một ít dầu đèn... Những món đồ tuy đơn sơ nhưng thắp lên một tia hy vọng mới.",
+            choices: [
+                { text: "Mua dầu thắp sáng và thúng mới", next: "scene4", effect: {money: -2, heart: 15} },
+                { text: "Dành tiền mua rượu giải sầu", next: "end_alcohol_desc", effect: {money: -3, heart: -20} },
+                { text: "Bỏ mặc Thị tự đi sắm sửa", next: "end_lost_desc", effect: {heart: -15} }
+            ]
+        },
+        scene4: {
+            title: "Cảnh 4: Đường về xóm ngụ cư",
+            text: "Trên đường về, dân xóm ngụ cư xì xào nhìn theo bóng hai người. Trong cái bóng chiều sầm sập, Tràng bỗng cảm thấy một sự mới mẻ, lạ lẫm chưa từng có.",
+            choices: [
+                { text: "Về nhà chờ mẹ là bà cụ Tứ", next: "scene5", effect: {heart: 10} },
+                { text: "Gặp Lý trưởng đòi đóng thuế thân", next: "end_tax_desc", effect: {money: -5, heart: -10} },
+                { text: "Bỏ Thị ngoài ngõ vì sợ dân xóm cười", next: "end_shame_desc", effect: {heart: -30} }
+            ]
+        },
+        scene5: {
+            title: "Cảnh 5: Bà cụ Tứ trở về",
+            text: "Bà cụ Tứ hiện ra từ rặng tre. Bà sững sờ thấy người đàn bà lạ. Tràng thưa: 'Nhà tôi nó mới về làm bạn u ạ'. Bà lão cúi đầu nín lặng, hiểu thấu sự khổ cực của con.",
+            choices: [
+                { text: "Để mẹ và vợ tự trò chuyện", next: "scene6", effect: {heart: 10} },
+                { text: "Tủi thân bật khóc ngay trước mặt mẹ", next: "end_despair_desc", effect: {heart: -25} },
+                { text: "Quát mắng Thị vì đứng khép nép", next: "end_abusive_desc", effect: {heart: -40} }
+            ]
+        },
+        scene6: {
+            title: "Cảnh 6: Đêm tân hôn tối tăm",
+            text: "Tiếng quạ kêu trên cây đa rợn người. Ngọn đèn dầu mới mua tỏa ánh sáng le lói. Một niềm tin mong manh về sự sống vừa nhen nhóm.",
+            choices: [
+                { text: "Sáng hôm sau dậy quét tước nhà cửa", next: "scene7", effect: {heart: 10} },
+                { text: "Thao thức nghe tiếng người hờ khóc", next: "end_horror_desc", effect: {heart: -30} },
+                { text: "Bàn chuyện cùng Thị trốn đi biệt xứ", next: "end_runaway_desc", effect: {heart: -5} }
+            ]
+        },
+        scene7: {
+            title: "Cảnh 7: Bữa cơm cháo cám",
+            text: "Lùm rau chuối và nồi cháo cám đắng chát nghẹn bứ. Bà cụ Tứ gọi đó là 'chè khoán' để an ủi con, thắp lên chút niềm vui hiếm hoi.",
+            choices: [
+                { text: "Điềm nhiên ăn bát cháo cám", next: "scene8", effect: {heart: 15} },
+                { text: "Hất bát cháo cám vì quá đắng", next: "end_broken_desc", effect: {heart: -40} },
+                { text: "Nhường phần cám cuối cùng cho mẹ", next: "scene8_sacrifice", effect: {rice: -1, heart: 40} }
+            ]
+        },
+        scene8: {
+            title: "Cảnh 8: Tiếng trống thúc thuế",
+            text: "Tiếng trống thúc thuế dồn dập ngoài đình như bóp nghẹt tim người. Bà cụ Tứ kể chuyện ngày xưa, cố gắng xua đi thực tại tàn khốc.",
+            choices: [
+                { text: "Nghe Thị kể về Việt Minh phá kho thóc", next: "scene9", effect: {heart: 15} },
+                { text: "Chạy ra đình chống đối tay không", next: "end_captured_desc", effect: {money: -5, heart: -10} },
+                { text: "Im lặng đóng cửa mặc kệ mọi việc", next: "end_oppressed_desc", effect: {heart: -15} }
+            ]
+        },
+        scene9: {
+            title: "Cảnh 9: Lá cờ đỏ sao vàng",
+            text: "Trong óc Tràng hiện lên hình ảnh đoàn người phá kho thóc Nhật, phía trước là lá cờ đỏ phấp phới. Thị bảo trên mạn Thái Nguyên người ta không chịu đóng thuế nữa.",
+            choices: [
+                { text: "Hối tiếc vì trước đây đã làm ngơ", next: "scene10", effect: {heart: 10} },
+                { text: "Quyết tâm đi tìm đoàn người phá kho", next: "end_hero_desc", effect: {heart: 50} },
+                { text: "Cho rằng đó là chuyện viển vông", next: "end_hopeless_desc", effect: {heart: -20} }
+            ]
+        },
+        scene10: {
+            title: "Cảnh 10: Hy vọng le lói",
+            text: "Dù bữa cháo cám còn đắng bứ, nhưng trong lòng ba người họ đã có một niềm tin mới về sự thay đổi của đất nước. Tràng cảm thấy mình có trách nhiệm hơn.",
+            choices: [
+                { text: "Tiếp tục sống lạc quan chờ thời cơ", next: "scene11", effect: {heart: 10} },
+                { text: "Bắt đầu thuyết phục xóm ngụ cư đoàn kết", next: "end_leader_desc", effect: {heart: 40} },
+                { text: "Than thở về tương lai vô định", next: "end_tired_desc", effect: {heart: -15} }
+            ]
+        },
+        scene11: {
+            title: "Cảnh 11: Sự sẻ chia xóm nghèo",
+            text: "Xóm ngụ cư bắt đầu có những sự chia sẻ bí mật. Tràng thấy mình gắn bó với nơi này hơn bao giờ hết, không còn là gã kéo xe đơn độc.",
+            choices: [
+                { text: "Giữ vững tinh thần cùng vợ con", next: "scene12", effect: {heart: 15} },
+                { text: "Giấu gạo ăn riêng cho gia đình mình", next: "end_selfish_desc2", effect: {rice: 2, heart: -30} },
+                { text: "Cãi vã với hàng xóm vì miếng ăn", next: "end_clash_desc", effect: {heart: -20} }
+            ]
+        },
+        scene12: {
+            title: "Cảnh 12: Bình minh mới",
+            text: "Truyện khép lại với hình ảnh lá cờ đỏ phấp phới trong tâm tưởng. Tràng hiểu rằng chỉ có con đường cách mạng mới giúp họ thoát khỏi kiếp nô lệ và cái chết đói.",
+            choices: []
+        },
+
+        // BRANCHES & DESCRIPTIVE ENDINGS
+        scene_revolution_branch: {
+            title: "Rẽ nhánh: Phá kho thóc",
+            text: "Bạn và Thị đi theo tiếng gọi của đoàn người phá kho thóc Nhật. Giữa biển người đói khát, bạn thấy sức mạnh của sự đoàn kết.",
+            choices: [
+                { text: "Cùng đoàn người hô vang khẩu hiệu", next: "end_hero_desc", effect: {heart: 30} },
+                { text: "Sợ hãi bỏ trốn khi binh lính xuất hiện", next: "end_coward_desc", effect: {heart: -20} }
+            ]
+        },
+        scene8_sacrifice: {
+            title: "Hành động cao đẹp",
+            text: "Bạn nhường hết phần cháo cám cho mẹ. Bà cụ Tứ khóc trong lặng lẽ, cảm phục tấm lòng hiếu thảo của con trai giữa lúc khốn cùng.",
+            choices: [
+                { text: "Tiếp tục nghe tiếng trống thúc thuế", next: "scene9", effect: {heart: 10} }
+            ]
+        },
+        // KẾT CỤC CHI TIẾT
+        end_selfish_desc: { title: "KẾT: SỰ LẠNH LÙNG", text: "Tràng lầm lũi đẩy xe đi. Thị gục xuống ngay sau đó trong sự vô vọng. Tràng sống sót, nhưng mỗi đêm nhắm mắt lại, anh đều thấy khuôn mặt xám xịt ấy ám ảnh mình.", choices: [] },
+        end_halfway_desc: { title: "KẾT: GIÚP ĐỠ NỬA VỜI", text: "Một đồng tiền lẻ không cứu được một mạng người giữa nạn đói kinh hoàng. Tràng đi tiếp, lòng nặng trĩu vì biết mình đã không đủ bản lĩnh để cứu lấy một linh hồn.", choices: [] },
+        end_regret_desc: { title: "KẾT: NỖI HỐI HẬN", text: "Thị thất vọng bỏ đi. Tràng quay về căn nhà vắng mẹ, chỉ thấy cái đói và sự cô độc bao trùm. Giá như lúc đó anh dũng cảm hơn một chút.", choices: [] },
+        end_alcohol_desc: { title: "KẾT: TRƯỢT DÀI", text: "Trong cơn đói khát, Tràng dùng số tiền ít ỏi để mua rượu. Sự say xỉn không giúp anh thoát khỏi thực tại mà chỉ khiến mẹ già và Thị thêm tuyệt vọng.", choices: [] },
+        end_lost_desc: { title: "KẾT: THẤT LẠC", text: "Giữa đám đông loạn lạc ở chợ tỉnh, Tràng để lạc mất Thị. Anh chạy khắp nơi tìm kiếm nhưng chỉ thấy những gương mặt đói khát xa lạ.", choices: [] },
+        end_tax_desc: { title: "KẾT: CỬA QUAN", text: "Lý trưởng không mảy may thương xót. Tràng bị đánh đập và tịch thu nốt số tiền lẻ. Anh trở về tay trắng, thân hình bầm dập.", choices: [] },
+        end_shame_desc: { title: "KẾT: HÈN NHÁT", text: "Sợ sự chê cười của xóm ngụ cư, Tràng bỏ mặc Thị. Anh giữ được thể diện hão huyền nhưng đánh mất cơ hội tìm thấy hạnh phúc thật sự.", choices: [] },
+        end_despair_desc: { title: "KẾT: TUYỆT VỌNG", text: "Tiếng khóc của Tràng làm không khí gia đình thêm thê lương. Bà cụ Tứ cũng chẳng còn sức để an ủi. Niềm tin sụp đổ hoàn toàn.", choices: [] },
+        end_abusive_desc: { title: "KẾT: TÀN NHẪN", text: "Sự thô lỗ của Tràng khiến Thị khiếp sợ. Sợi dây gắn kết mỏng manh bị đứt đoạn, gia đình biến thành một nhà tù của sự sợ hãi.", choices: [] },
+        end_horror_desc: { title: "KẾT: ÁM ẢNH", text: "Tiếng người khóc than ngoài kia quá lớn, Tràng không chịu nổi áp lực tâm lý. Anh rơi vào trạng thái hoảng loạn, không còn đủ tỉnh táo để lo cho gia đình.", choices: [] },
+        end_runaway_desc: { title: "KẾT: BIỆT XỨ", text: "Tràng dắt Thị trốn đi nơi khác, nhưng nạn đói hiện diện khắp nơi. Họ trở thành những kẻ tha phương cầu thực không điểm dừng.", choices: [] },
+        end_broken_desc: { title: "KẾT: TAN VỠ", text: "Cơn giận vô cớ làm tan nát bữa cơm cuối cùng. Bà cụ Tứ nhìn con trong xót xa. Tình thân bị cái đói bóp chết từ bên trong.", choices: [] },
+        end_captured_desc: { title: "KẾT: TÙ TỘI", text: "Chống đối chính quyền tay không giữa lúc loạn lạc, Tràng bị bắt giam. Thị và mẹ già không còn nơi nương tựa giữa nạn đói.", choices: [] },
+        end_oppressed_desc: { title: "KẾT: CAM CHỊU", text: "Sự im lặng khiến cái chết đến chậm hơn nhưng đau đớn hơn. Tràng và gia đình mãi mãi chìm trong bóng tối nô lệ.", choices: [] },
+        end_hero_desc: { title: "KẾT: CHIẾN SĨ CÁCH MẠNG", text: "Dưới lá cờ đỏ, Tràng thấy mình mạnh mẽ hơn bao giờ hết. Anh đã trở thành một phần của lịch sử, đấu tranh cho một ngày mai tươi sáng.", choices: [] },
+        end_hopeless_desc: { title: "KẾT: VÔ VỌNG", text: "Không tin vào tương lai, Tràng để mặc dòng đời xô đẩy. Niềm hy vọng cuối cùng của gia đình đã vụt tắt.", choices: [] },
+        end_leader_desc: { title: "KẾT: THỦ LĨNH XÓM NGHÈO", text: "Sự quyết đoán của Tràng giúp dân làng đoàn kết. Họ không còn chờ đợi cái chết mà cùng nhau tìm con đường sống.", choices: [] },
+        end_tired_desc: { title: "KẾT: KIỆT SỨC", text: "Cố gắng làm việc quá sức giữa lúc bụng đói, Tràng gục ngã trên chiếc xe bò của mình. Lòng tốt không thể thắng nổi giới hạn của cơ thể.", choices: [] },
+        end_clash_desc: { title: "KẾT: ĐỐI ĐẦU", text: "Sự ích kỷ làm nảy sinh mâu thuẫn. Tràng mất đi sự ủng hộ của xóm giềng, gia đình bị cô lập hoàn toàn.", choices: [] },
+        end_coward_desc: { title: "KẾT: HÈN NHÁT", text: "Bạn bỏ mặc đoàn người để chạy trốn. Sự an toàn tạm thời đổi bằng nỗi nhục nhã suốt đời.", choices: [] }
+    };
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function renderChoices(nodeKey) {
+        const grid = document.getElementById('control-bar');
+        grid.innerHTML = '';
+        const node = storyData[nodeKey];
+
+        if (!node || !node.choices || node.choices.length === 0) {
+            grid.innerHTML = "<h2 style='color:var(--accent); font-size: 28px;'>TRÒ CHƠI KẾT THÚC</h2>";
+            return;
+        }
+
+        let choicesToDisplay = [...node.choices];
+        if (document.getElementById('shuffle-toggle').checked) {
+            choicesToDisplay = shuffleArray(choicesToDisplay);
+        }
+
+        choicesToDisplay.forEach(c => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-choice';
+            btn.innerText = c.text;
+            btn.onclick = () => {
+                history.push({
+                    timeline: document.getElementById('story-timeline').innerHTML,
+                    stats: {...stats},
+                    node: nodeKey
+                });
+                if(c.effect) {
+                    stats.rice += c.effect.rice || 0;
+                    stats.money += c.effect.money || 0;
+                    stats.heart += c.effect.heart || 0;
+                }
+                updateStats();
+                addChoiceToTimeline(c.text);
+                const nextNode = storyData[c.next];
+                if(nextNode) {
+                    addCardToTimeline(nextNode.title || "Hệ quả", nextNode.text);
+                    renderChoices(c.next);
+                }
+            };
+            grid.appendChild(btn);
+        });
+    }
+
+    function addCardToTimeline(title, text) {
+        const timeline = document.getElementById('story-timeline');
+        const card = document.createElement('div');
+        card.className = 'scene-card';
+        card.innerHTML = `<h2>${title}</h2><p>${text}</p>`;
+        timeline.appendChild(card);
+        setTimeout(() => { timeline.scrollTop = timeline.scrollHeight; }, 100);
+    }
+
+    function addChoiceToTimeline(text) {
+        const timeline = document.getElementById('story-timeline');
+        const div = document.createElement('div');
+        div.className = 'choice-marker';
+        div.innerText = "Lựa chọn: " + text;
+        timeline.appendChild(div);
+    }
+
+    function updateStats() {
+        document.getElementById('rice-val').innerText = stats.rice;
+        document.getElementById('money-val').innerText = stats.money;
+        document.getElementById('heart-val').innerText = stats.heart;
+    }
+
+    function undo() {
+        if (history.length > 0) {
+            const last = history.pop();
+            document.getElementById('story-timeline').innerHTML = last.timeline;
+            stats = last.stats;
+            updateStats();
+            renderChoices(last.node);
+        }
+    }
+
+    renderChoices('start');
+</script>
+</body>
+</html>
